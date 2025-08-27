@@ -1,0 +1,39 @@
+{% extends 'locadora/base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header {% if emprestimo.status == 'ATIVO' %}bg-warning{% else %}bg-success text-white{% endif %}">
+        Detalhes do Empréstimo #{{ emprestimo.pk }} - Status: {{ emprestimo.get_status_display }}
+    </div>
+    <div class="card-body">
+        <h5 class="card-title">{{ emprestimo.item_locado }}</h5>
+        <p class="card-text"><strong>Cliente:</strong> {{ emprestimo.nome_cliente }}</p>
+        
+        <ul class="list-group list-group-flush mb-3">
+            <li class="list-group-item"><strong>Data Início:</strong> {{ emprestimo.data_inicio|date:"d/m/Y" }}</li>
+            <li class="list-group-item"><strong>Devolução Prevista:</strong> {{ emprestimo.data_final_prevista|date:"d/m/Y" }}</li>
+             {% if emprestimo.data_devolucao_efetiva %}
+                <li class="list-group-item text-success"><strong>Devolvido em:</strong> {{ emprestimo.data_devolucao_efetiva|date:"d/m/Y" }}</li>
+            {% endif %}
+        </ul>
+
+        <hr>
+
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">Valor do Aluguel: <span class="float-end">R$ {{ emprestimo.valor|stringformat:".2f" }}</span></li>
+            <li class="list-group-item">Desconto: <span class="float-end text-success">- R$ {{ emprestimo.desconto|stringformat:".2f" }}</span></li>
+            <li class="list-group-item">Multa por Atraso: <span class="float-end text-danger">+ R$ {{ emprestimo.multa|stringformat:".2f" }}</span></li>
+            <li class="list-group-item active"><strong>Total a Pagar:</strong> <span class="float-end"><strong>R$ {{ emprestimo.total_a_pagar|stringformat:".2f" }}</strong></span></li>
+        </ul>
+    </div>
+    <div class="card-footer text-end">
+        {% if emprestimo.status == 'ATIVO' %}
+            <form action="{% url 'finalizar_emprestimo' emprestimo.pk %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Registrar Devolução Hoje e Finalizar</button>
+            </form>
+        {% endif %}
+        <a href="{% url 'lista_emprestimos' %}" class="btn btn-secondary">Voltar para a Lista</a>
+    </div>
+</div>
+{% endblock %}
